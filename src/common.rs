@@ -5,7 +5,7 @@ use ort::{
     environment::Environment,
     ep::ExecutionProviderDispatch,
     session::{
-        builder::{GraphOptimizationLevel, SessionBuilder},
+        builder::{AutoDevicePolicy, GraphOptimizationLevel, SessionBuilder},
         SessionInputValue,
     },
     value::Value,
@@ -432,6 +432,9 @@ pub(crate) fn init_session_builder(
     };
 
     let mut builder = ort::session::Session::builder(&environment)?
+        // Use only the requested providers. Otherwise ort adds CoreML even to CPU sessions.
+        .with_auto_device(AutoDevicePolicy::PreferCPU)
+        .map_err(builder_error)?
         .with_execution_providers(execution_providers)
         .map_err(builder_error)?
         .with_optimization_level(GraphOptimizationLevel::Level3)
